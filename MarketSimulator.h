@@ -26,6 +26,8 @@ class MarketSimulator {
         double calculateProfit() const;
 
         void displayResults() const;
+
+        void displayStartingBalance() const;
 };
 
 #endif 
