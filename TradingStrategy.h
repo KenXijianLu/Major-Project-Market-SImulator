@@ -21,6 +21,9 @@ class TradingStrategy {
         // Sell when the price is at or above sellThreshold.
         bool shouldSell(double price) const;
 
+        double getBuyThreshold() const;
+
+        double getSellThreshold() const;
 };
 
 #endif 

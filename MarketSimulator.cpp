@@ -20,3 +20,11 @@ void MarketSimulator::displayStartingBalance() const {
     cout << "Starting balance: $" << fixed << setprecision(2)
          << portfolio.getBalance() << '\n';
 }
+
+void MarketSimulator::displaySetup() const {
+    cout << "Stock ticker: " << stock.getTicker() << '\n';
+    displayStartingBalance();
+    cout << fixed << setprecision(2)
+         << "Buy threshold: $" << strategy.getBuyThreshold() << '\n'
+         << "Sell threshold: $" << strategy.getSellThreshold() << '\n';
+}

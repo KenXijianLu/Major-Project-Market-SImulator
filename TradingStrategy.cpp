@@ -8,3 +8,11 @@ TradingStrategy::TradingStrategy(const string& name,
                                  double sellThreshold)
     : name(name), buyThreshold(buyThreshold), sellThreshold(sellThreshold) {
 }
+
+double TradingStrategy::getBuyThreshold() const {
+    return buyThreshold;
+}
+
+double TradingStrategy::getSellThreshold() const {
+    return sellThreshold;
+}

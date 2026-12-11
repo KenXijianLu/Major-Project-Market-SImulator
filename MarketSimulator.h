@@ -28,6 +28,8 @@ class MarketSimulator {
         void displayResults() const;
 
         void displayStartingBalance() const;
+
+        void displaySetup() const;
 };
 
 #endif 

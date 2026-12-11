@@ -1,4 +1,5 @@
 #include "MarketSimulator.h"
+#include "SetupStorage.h"
 #include <cmath>
 #include <iostream>
 #include <sstream>
@@ -6,38 +7,136 @@
 
 using namespace std;
 
-int main() {
-    double balance;
+bool readWord(const string& prompt, string& word) {
     string line;
 
-    // Keep asking until the user enters a valid starting balance.
     while (true) {
-        cout << "Enter your starting balance in dollars: ";
+        cout << prompt;
         if (!getline(cin, line)) {
-            return 0;
+            return false;
         }
-    
-    // Read one number from the line and reject any extra text. Ex: "100abc"  
-        istringstream input(line);
-        char extra;
 
-    // Only accept finite numbers that are zero or greater.
-        if (input >> balance && !(input >> extra) &&
-            isfinite(balance) && balance >= 0) {
-            break;
+        istringstream input(line);
+        string extra;
+        if ((input >> word) && !(input >> extra)) {
+            return true;
+        }
+
+        cout << "Enter one word.\n";
+    }
+}
+
+bool readAmount(const string& prompt, double& amount) {
+    string line;
+
+    while (true) {
+        cout << prompt;
+        if (!getline(cin, line)) {
+            return false;
+        }
+
+        istringstream input(line);
+        string extra;
+        if ((input >> amount) && !(input >> extra) &&
+            isfinite(amount) && amount >= 0) {
+            return true;
         }
 
         cout << "Enter a number that is zero or greater.\n";
     }
+}
 
+bool readNewSetup(SimulatorSetup& setup) {
+    if (!readWord("Setup name (one word): ", setup.name) ||
+        !readWord("Stock ticker: ", setup.ticker) ||
+        !readAmount("Enter your starting balance in dollars: ", setup.startingBalance) ||
+        !readAmount("Buy threshold: ", setup.buyThreshold)) {
+        return false;
+    }
 
-    // Placeholders for now because my MarketSim constructor needs a stock and trading strategy. 
-    Stock stock("DEMO", {100.0});
-    TradingStrategy strategy("Demo", 95.0, 105.0);
+    while (readAmount("Sell threshold: ", setup.sellThreshold)) {
+        if (setup.sellThreshold > setup.buyThreshold) {
+            return true;
+        }
 
-    // Create the simulator and display the starting balance.
-    MarketSimulator simulator(stock, strategy, balance);
-    simulator.displayStartingBalance();
+        cout << "The sell threshold must be higher than the buy threshold.\n";
+    }
+
+    return false;
+}
+
+void showSetup(const SimulatorSetup& setup) {
+    // Rebuild the simulator from the chosen settings with sample price data.
+    Stock stock(setup.ticker, {100.0});
+    TradingStrategy strategy(setup.name, setup.buyThreshold, setup.sellThreshold);
+    MarketSimulator simulator(stock, strategy, setup.startingBalance);
+
+    cout << "\nSetup: " << setup.name << '\n';
+    simulator.displaySetup();
+}
+
+int main() {
+    SetupStorage storage("setups.txt");
+
+    while (true) {
+        cout << "\n1. Create a setup\n"
+             << "2. Load a setup\n"
+             << "3. List saved setups\n"
+             << "4. Quit\n"
+             << "Choice: ";
+
+        string choice;
+        if (!getline(cin, choice) || choice == "4") {
+            break;
+        }
+
+        if (choice == "1") {
+            SimulatorSetup setup;
+            if (!readNewSetup(setup)) {
+                break;
+            }
+
+            showSetup(setup);
+            cout << "Save this setup? (y/n): ";
+
+            string answer;
+            if (!getline(cin, answer)) {
+                break;
+            }
+
+            if (answer == "y" || answer == "Y") {
+                if (storage.save(setup)) {
+                    cout << "Saved " << setup.name << ".\n";
+                } else {
+                    cout << "Could not save the setup.\n";
+                }
+            }
+        } else if (choice == "2") {
+            string name;
+            if (!readWord("Setup name to load: ", name)) {
+                break;
+            }
+
+            SimulatorSetup setup;
+            if (storage.load(name, setup)) {
+                showSetup(setup);
+            } else {
+                cout << "No readable setup named " << name << ".\n";
+            }
+        } else if (choice == "3") {
+            vector<string> names = storage.list();
+            if (names.empty()) {
+                cout << "No readable saved setups.\n";
+            } else {
+                cout << "Saved setups:\n";
+                for (const string& name : names) {
+                    cout << "- " << name << '\n';
+                }
+            }
+        } else {
+            cout << "Choose 1, 2, 3, or 4.\n";
+        }
+    }
 
     return 0;
 }

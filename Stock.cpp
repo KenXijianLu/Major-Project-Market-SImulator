@@ -6,3 +6,7 @@ using namespace std;
 Stock::Stock(const string& ticker, const vector<double>& prices)
     : ticker(ticker), priceHistory(prices) {
 }
+
+const string& Stock::getTicker() const {
+    return ticker;
+}
