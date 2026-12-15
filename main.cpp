@@ -82,11 +82,12 @@ int main() {
         cout << "\n1. Create a setup\n"
              << "2. Load a setup\n"
              << "3. List saved setups\n"
-             << "4. Quit\n"
+             << "4. Search by ticker\n"
+             << "5. Quit\n"
              << "Choice: ";
 
         string choice;
-        if (!getline(cin, choice) || choice == "4") {
+        if (!getline(cin, choice) || choice == "5") {
             break;
         }
 
@@ -133,8 +134,23 @@ int main() {
                     cout << "- " << name << '\n';
                 }
             }
+                } else if (choice == "4") {
+            string ticker;
+            if (!readWord("Stock ticker to search for: ", ticker)) {
+                break;
+            }
+
+            vector<string> names = storage.listByTicker(ticker);
+            if (names.empty()) {
+                cout << "No saved setups for " << ticker << ".\n";
+            } else {
+                cout << "Saved setups for " << ticker << ":\n";
+                for (const string& name : names) {
+                    cout << "- " << name << '\n';
+                }
+            }
         } else {
-            cout << "Choose 1, 2, 3, or 4.\n";
+            cout << "Choose 1, 2, 3, 4, or 5.\n";
         }
     }
 

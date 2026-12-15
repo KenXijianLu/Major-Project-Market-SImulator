@@ -4,6 +4,7 @@
 #include <iomanip>
 #include <limits>
 #include <sstream>
+#include <cctype>
 
 using namespace std;
 
@@ -80,6 +81,27 @@ vector<string> SetupStorage::list() const {
 
     for (const auto& entry : readSetups()) {
         names.push_back(entry.first);
+    }
+
+    return names;
+}
+
+// Convert a copy of the ticker to uppercase for comparison.
+static string uppercaseTicker(string ticker) {
+    for (char& letter : ticker) {
+        letter = static_cast<char>(toupper(static_cast<unsigned char>(letter)));
+    }
+    return ticker;
+}
+
+vector<string> SetupStorage::listByTicker(const string& ticker) const {
+    vector<string> names;
+    string wantedTicker = uppercaseTicker(ticker);
+
+    for (const auto& entry : readSetups()) {
+        if (uppercaseTicker(entry.second.ticker) == wantedTicker) {
+            names.push_back(entry.first);
+        }
     }
 
     return names;

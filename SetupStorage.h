@@ -26,6 +26,7 @@ public:
     bool save(const SimulatorSetup& setup) const;
     bool load(const std::string& name, SimulatorSetup& setup) const;
     std::vector<std::string> list() const;
+    std::vector<std::string> listByTicker(const std::string& ticker) const;
 };
 
 #endif
